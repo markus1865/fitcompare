@@ -114,12 +114,6 @@ python -m unittest discover -s tests -v
 The tests cover the FIT loader, the course check, the metrics, the reports, the
 chart primitives, and the command line. They need no FIT file and no network.
 
-## Vault adapter
-
-The running coach vault uses this package through `rcv run-compare`. The adapter
-adds the vault note, frontmatter, the human log and the `~/aiReports` link; the
-comparison engine and the HTML page live here.
-
 ## License
 
 MIT. See [LICENSE](LICENSE).
