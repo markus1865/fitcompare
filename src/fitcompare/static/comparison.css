@@ -1,0 +1,322 @@
+:root {
+  color-scheme: dark;
+}
+
+body {
+  --page-bg: #16181d;
+  --page-fg: #e6e6e6;
+  --page-muted: #9aa4b2;
+  --page-border: #3a3f4b;
+  --page-panel: #1b1e24;
+  --page-head: #22252d;
+  --page-code: #22252d;
+  --rc-1: #ea8a74;
+  --rc-2: #6aa9dd;
+  --rc-3: #72c995;
+  --rc-4: #ffd75e;
+  margin: 0;
+  background: var(--page-bg);
+  color: var(--page-fg);
+  font-family: system-ui, sans-serif;
+}
+
+body.theme-light {
+  --page-bg: #ffffff;
+  --page-fg: #1f2328;
+  --page-muted: #57606a;
+  --page-border: #d0d7de;
+  --page-panel: #f6f8fa;
+  --page-head: #f6f8fa;
+  --page-code: #f3f4f6;
+  --rc-1: #c2452d;
+  --rc-2: #1f6fb2;
+  --rc-3: #2f8f4e;
+  --rc-4: #c99700;
+}
+
+main {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 24px 28px 48px;
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+h1 {
+  font-size: 26px;
+  margin: 0 0 6px;
+}
+
+h2 {
+  font-size: 18px;
+  margin: 30px 0 8px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--page-border);
+}
+
+p,
+li {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+a {
+  color: var(--rc-2);
+}
+
+code {
+  background: var(--page-code);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+.meta {
+  color: var(--page-muted);
+  font-size: 13px;
+}
+
+.theme-toggle {
+  flex: 0 0 auto;
+  padding: 5px 12px;
+  border: 1px solid var(--page-border);
+  border-radius: 14px;
+  background: var(--page-panel);
+  color: var(--page-fg);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.theme-toggle:hover {
+  border-color: var(--rc-2);
+}
+
+.summary {
+  border: 1px solid var(--page-border);
+  border-radius: 6px;
+  background: var(--page-panel);
+  padding: 12px 16px;
+  margin: 12px 0 18px;
+}
+
+.summary p {
+  margin: 4px 0;
+}
+
+table.data {
+  border-collapse: collapse;
+  margin: 8px 0 18px;
+  font-size: 14px;
+}
+
+table.data th,
+table.data td {
+  border: 1px solid var(--page-border);
+  padding: 6px 10px;
+  text-align: left;
+}
+
+table.data th {
+  background: var(--page-head);
+}
+
+.rc {
+  margin: 6px 0 16px;
+}
+
+.rc svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* tick boxes and control pills */
+.rc input[type="checkbox"],
+.rc input[type="radio"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.rc input[type="checkbox"] + label,
+.rc input[type="radio"] + label {
+  display: inline-block;
+  margin: 0 8px 6px 0;
+  padding: 1px 9px;
+  border: 1px solid currentColor;
+  border-radius: 11px;
+  font-size: 13px;
+  line-height: 1.5;
+  cursor: pointer;
+  opacity: 0.4;
+}
+
+.rc input[type="checkbox"]:checked + label,
+.rc input[type="radio"]:checked + label {
+  opacity: 1;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.rc input[type="checkbox"]:focus-visible + label,
+.rc input[type="radio"]:focus-visible + label {
+  outline: 2px solid var(--rc-2);
+  outline-offset: 2px;
+}
+
+/* series colours: line, tick column and readout value together */
+.rc .s1 { stroke: var(--rc-1); }
+.rc .k1 { fill: var(--rc-1); }
+.rc .n1,
+.rc .v1 { color: var(--rc-1); }
+.rc .s2 { stroke: var(--rc-2); }
+.rc .k2 { fill: var(--rc-2); }
+.rc .n2,
+.rc .v2 { color: var(--rc-2); }
+.rc .s3 { stroke: var(--rc-3); }
+.rc .k3 { fill: var(--rc-3); }
+.rc .n3,
+.rc .v3 { color: var(--rc-3); }
+.rc .s4 { stroke: var(--rc-4); }
+.rc .k4 { fill: var(--rc-4); }
+.rc .n4,
+.rc .v4 { color: var(--rc-4); }
+
+.rc .v1 { fill: var(--rc-1); }
+.rc .v2 { fill: var(--rc-2); }
+.rc .v3 { fill: var(--rc-3); }
+.rc .v4 { fill: var(--rc-4); }
+
+/* x switch */
+.rc > input.cx {
+  margin-left: 14px;
+}
+
+.rc .rl {
+  margin-left: 14px;
+  font-size: 12px;
+  opacity: 0.6;
+}
+
+/* comparison controls and live readout */
+.rc-cmp-axis {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+}
+
+.rc-cmp-axis .rl {
+  margin-left: 0;
+}
+
+.rc-cmp-read {
+  min-height: 1.4em;
+  margin: 2px 0 10px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.9;
+}
+
+/* route map controls */
+.rc .rctl {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 6px;
+  font-size: 13px;
+}
+
+.rc .rl2 {
+  font-size: 12px;
+  opacity: 0.6;
+}
+
+.rc .rctl > .rl2:not(:first-child) {
+  margin-left: 10px;
+}
+
+.rc .rctl input[type="radio"] + label {
+  margin: 0;
+  padding: 0 7px;
+  font-size: 12px;
+}
+
+.rc .rreset {
+  margin-left: 8px;
+  color: inherit;
+  text-decoration: none;
+  opacity: 0.7;
+}
+
+.rc .rreset:hover {
+  opacity: 1;
+  text-decoration: underline;
+}
+
+.rc .rattr {
+  margin-left: auto;
+  font-size: 11px;
+  opacity: 0.55;
+}
+
+.rc .rmap {
+  position: relative;
+  overflow: auto;
+  border: 1px solid var(--page-border);
+  border-radius: 4px;
+  overscroll-behavior: contain;
+  cursor: grab;
+}
+
+.rc .rmap.dragging {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.rc .rmap .msvg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* no-script zoom fallback; the script adds .live and uses the viewBox */
+.rc:has(input.z2:checked) .rmap:not(.live) .msvg {
+  width: 170%;
+}
+
+.rc:has(input.z3:checked) .rmap:not(.live) .msvg {
+  width: 250%;
+}
+
+/* a series tick box switches off its line, ticks and readout value */
+.rc > input.c1:not(:checked) ~ svg .s1,
+.rc > input.c1:not(:checked) ~ svg .k1,
+.rc > input.c1:not(:checked) ~ svg .v1 {
+  display: none;
+}
+
+.rc > input.c2:not(:checked) ~ svg .s2,
+.rc > input.c2:not(:checked) ~ svg .k2,
+.rc > input.c2:not(:checked) ~ svg .v2 {
+  display: none;
+}
+
+.rc > input.c3:not(:checked) ~ svg .s3,
+.rc > input.c3:not(:checked) ~ svg .k3,
+.rc > input.c3:not(:checked) ~ svg .v3 {
+  display: none;
+}
+
+.rc > input.c4:not(:checked) ~ svg .s4,
+.rc > input.c4:not(:checked) ~ svg .k4,
+.rc > input.c4:not(:checked) ~ svg .v4 {
+  display: none;
+}
