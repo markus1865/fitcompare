@@ -4,3 +4,7 @@ __pycache__/
 build/
 dist/
 .venv/
+docs/example-report.html
+docs/example-report-temp.html
+docs/example-dark.png
+docs/example-light.png

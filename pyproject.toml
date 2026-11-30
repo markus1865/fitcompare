@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,6 +7,7 @@ name = "fitcompare"
 version = "0.1.0"
 description = "Compare two or three FIT runs that follow the same course."
 readme = "README.md"
+license = "MIT"
 requires-python = ">=3.11"
 dependencies = ["fitparse>=1.2.0"]
 

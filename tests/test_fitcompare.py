@@ -4,8 +4,10 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from fitcompare import (
+    activity_metrics,
     build_html,
     build_markdown,
     course_distance_points,
@@ -15,42 +17,7 @@ from fitcompare import (
     load_run,
     worst_offset,
 )
-
-
-def straight_track(offset_lat: float = 0.0) -> list[dict]:
-    points = []
-    for index in range(101):
-        covered = index * 10.0
-        points.append(
-            {
-                "lat": 48.0 + offset_lat + covered / 1000.0 * 0.001,
-                "lon": 8.0 + covered / 1000.0 * 0.01,
-                "distance": covered,
-                "t": float(index * 3),
-                "hr": 150.0,
-                "pace": 300.0,
-                "power": 300.0,
-                "elevation": 400.0,
-            }
-        )
-    return points
-
-
-def run(activity_id: str, short: str, offset_lat: float = 0.0) -> dict:
-    return {
-        "activity": {
-            "activity_id": activity_id,
-            "filename": f"{activity_id}.fit",
-            "total_distance_m": 1000.0,
-            "total_timer_time_s": 300.0,
-            "avg_heart_rate": 150.0,
-            "max_heart_rate": 170.0,
-            "total_ascent_m": 10.0,
-        },
-        "points": straight_track(offset_lat),
-        "label": f"{short} run",
-        "short": short,
-    }
+from support import make_run, straight_track
 
 
 class CourseTest(unittest.TestCase):
@@ -72,13 +39,42 @@ class CourseTest(unittest.TestCase):
         self.assertFalse(course_matches(offset))
         self.assertIn("median", course_summary([offset]))
 
+    def test_gps_distance_replaces_the_recorded_distance(self):
+        points = [
+            {**straight_track()[0], "distance": 0.0},
+            {**straight_track()[0], "lat": 48.000009, "distance": 100.0},
+        ]
+
+        distances = course_distance_points(points)
+
+        self.assertAlmostEqual(distances[1]["distance"], 1.0, delta=0.2)
+        self.assertEqual(points[1]["distance"], 100.0)
+
+    def test_one_located_point_is_rejected(self):
+        one_point = straight_track()[:1]
+
+        with self.assertRaises(ValueError):
+            course_offset(one_point, straight_track())
+
+
+class MetricsTest(unittest.TestCase):
+    def test_the_stream_time_fills_a_missing_duration(self):
+        activity = {"total_distance_m": 1000.0, "total_timer_time_s": 0.0}
+        points = [{"t": 0.0, "power": 200.0}, {"t": 300.0, "power": 240.0}]
+
+        metrics = activity_metrics(activity, points)
+
+        self.assertEqual(metrics["duration_s"], 300.0)
+        self.assertAlmostEqual(metrics["pace_s_km"], 300.0)
+        self.assertAlmostEqual(metrics["avg_power_w"], 220.0)
+
 
 class ReportTest(unittest.TestCase):
     def runs(self):
         runs = [
-            run("one", "2025-02-01"),
-            run("two", "2025-03-02", 0.00003),
-            run("three", "2025-04-03", 0.00006),
+            make_run("one", "2025-02-01"),
+            make_run("two", "2025-03-02", 0.00003),
+            make_run("three", "2025-04-03", 0.00006),
         ]
         points = [course_distance_points(item["points"]) for item in runs]
         offsets = [
@@ -103,6 +99,24 @@ class ReportTest(unittest.TestCase):
         self.assertEqual(page.count('<div class="rc rc-cmp-chart"'), 3)
         self.assertIn('class="rc rc-cmp-both"', page)
         self.assertIn("const SCRIPT_VERSION", page)
+
+    def test_the_html_page_escapes_the_title(self):
+        runs, offsets = self.runs()
+
+        page = build_html('<b>Two</b> & runs', runs, offsets)
+
+        self.assertNotIn("<b>Two</b>", page)
+        self.assertIn("&lt;b&gt;Two&lt;/b&gt; &amp; runs", page)
+
+    def test_two_runs_show_a_difference_column(self):
+        runs = [make_run("one", "2025-02-01"), make_run("two", "2025-03-02")]
+        points = [course_distance_points(item["points"]) for item in runs]
+        offsets = [course_offset(points[0], points[1])]
+
+        report = build_markdown("Two runs", runs, offsets)
+
+        self.assertIn("Difference", report)
+        self.assertNotIn("Spread", report)
 
     def test_the_markdown_report_has_the_chart_and_map_sections(self):
         runs, offsets = self.runs()
