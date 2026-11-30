@@ -8,8 +8,7 @@ one standalone HTML page.
 
 ![Dark comparison page: summary, comparison table, combined chart, and a map with both tracks](docs/example-dark.jpg)
 
-*Two real 10 km runs on the same forest road in Dagersheim, Germany. The FIT
-files are in `examples/`. The page shows the summary, the comparison table, the
+*The page shows the summary, the comparison table, the
 combined chart, and the route map.*
 
 ![Light comparison page scrolled to the splits table](docs/example-light.jpg)
