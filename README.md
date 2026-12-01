@@ -41,7 +41,8 @@ screenshot when a tool is missing.
 6. Shows one combined chart and one chart for each run. Switch the x axis
    between time and distance, and pick heart rate, pace, power, or elevation.
 7. Shows one map with every track, with zoom, close, and reset controls. The
-   cursor in a chart moves all position dots.
+   cursor in a chart moves all position dots. The readout shows the current
+   pace, heart rate, power, and elevation of each run.
 8. Shows a comparison table. Two runs get a Difference column. Three runs get a
    Spread column.
 9. Shows one row for each kilometre split, with pace, heart rate, and power.

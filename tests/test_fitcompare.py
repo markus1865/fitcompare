@@ -18,6 +18,7 @@ from fitcompare import (
     worst_offset,
 )
 from support import make_run, straight_track
+from fitcompare.compare import _combined_plot_top
 
 
 class CourseTest(unittest.TestCase):
@@ -98,7 +99,14 @@ class ReportTest(unittest.TestCase):
         self.assertIn('<table class="data">', page)
         self.assertEqual(page.count('<div class="rc rc-cmp-chart"'), 3)
         self.assertIn('class="rc rc-cmp-both"', page)
+        self.assertIn("data-samples-a=", page)
+        self.assertIn("data-samples-b=", page)
+        self.assertIn("writeBothText(cursor.querySelector('.ht')", page)
         self.assertIn("const SCRIPT_VERSION", page)
+
+    def test_the_combined_chart_reserves_a_header_and_one_line_per_run(self):
+        self.assertEqual(_combined_plot_top(3), 127)
+        self.assertEqual(_combined_plot_top(4), 146)
 
     def test_the_html_page_escapes_the_title(self):
         runs, offsets = self.runs()

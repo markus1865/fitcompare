@@ -447,10 +447,13 @@ def _split_table(runs: list[dict]) -> str:
         )
     return table(["km", *shorts, "Spread"], rows)
 
-def _axes_for(point_lists: list[list[dict]], series: tuple = chartkit.SERIES) -> list:
+def _axes_for(
+    point_lists: list[list[dict]],
+    series: tuple = chartkit.SERIES,
+    plot_top: float = chartkit.PAD_TOP,
+    plot_bottom: float = chartkit.HEIGHT - chartkit.PAD_BOTTOM,
+) -> list:
     """One shared y axis per stream, scaled over every run that holds it."""
-    plot_top = chartkit.PAD_TOP
-    plot_bottom = chartkit.HEIGHT - chartkit.PAD_BOTTOM
     axes = []
     for item in series:
         key = f"{item['key']}_s"
@@ -558,6 +561,17 @@ def _chart_block(
         + "\n</div>"
     )
 
+BOTH_READOUT_Y = 74
+BOTH_READOUT_STEP = 19
+BOTH_READOUT_GAP = 10
+
+
+def _combined_plot_top(lines: int) -> float:
+    """Leave one cursor readout line per run, plus the header line."""
+    last_bottom = BOTH_READOUT_Y + (max(1, lines) - 1) * BOTH_READOUT_STEP + 5
+    return max(chartkit.PAD_TOP, last_bottom + BOTH_READOUT_GAP)
+
+
 def _combined_layers(
     runs: list[dict],
     axes: list,
@@ -565,11 +579,11 @@ def _combined_layers(
     x_max: float,
     chart_id: str,
     default: bool,
+    plot_top: float,
 ) -> str:
     """Ticks, every run's lines and a cursor for one x axis of the combined chart."""
     plot_left = chartkit.PAD_LEFT
     plot_right = chartkit.WIDTH - chartkit.PAD_RIGHT
-    plot_top = chartkit.PAD_TOP
     plot_bottom = chartkit.HEIGHT - chartkit.PAD_BOTTOM
     width_px = plot_right - plot_left
     x_key = axis["key"]
@@ -634,10 +648,10 @@ def _combined_chart(
     """All runs in one chart, with one shared y axis per stream."""
     series = chartkit.SERIES
     plot_left = chartkit.PAD_LEFT
-    plot_top = chartkit.PAD_TOP
+    plot_top = _combined_plot_top(len(runs) + 1)
     plot_bottom = chartkit.HEIGHT - chartkit.PAD_BOTTOM
     plot_right = chartkit.WIDTH - chartkit.PAD_RIGHT
-    axes = _axes_for([run["chart_points"] for run in runs], series)
+    axes = _axes_for([run["chart_points"] for run in runs], series, plot_top)
 
     controls = []
     for item, _y, _ticks in axes:
@@ -683,6 +697,7 @@ def _combined_chart(
                 extent,
                 chart_id,
                 default=axis["key"] == "distance",
+                plot_top=plot_top,
             )
         )
     svg.append(
@@ -954,6 +969,7 @@ const parseBoth = (chart) => {
   if (rows.a.length < 2 || rows.b.length < 2) return null;
   chart.__rccBoth = {
     rows,
+    hover: parseHover(chart.dataset.hover),
     svg,
     left: Number(clip.getAttribute('x')),
     top: Number(clip.getAttribute('y')),
@@ -1247,6 +1263,62 @@ const comparisonText = (axis, value, entries) => {
   return text;
 };
 
+const bothSegments = (axis, value, entries, info) => {
+  const head = axis === 't'
+    ? `At ${clock(value)}`
+    : `At ${(value / 1000).toFixed(2)} km`;
+  const segments = [[{ text: head }]];
+  for (const item of entries) {
+    const parts = [{ text: `${item.label} ` }];
+    parts.push({
+      text: axis === 't'
+        ? `${(item.distance / 1000).toFixed(2)} km`
+        : clock(item.time),
+    });
+    info.hover.forEach((series, index) => {
+      const seriesValue = item.row ? item.row[2 + index] : null;
+      if (seriesValue === null || !Number.isFinite(seriesValue)) return;
+      const line = info.svg.querySelector(`.s${series.slot}`);
+      parts.push({
+        text: ` ${format[series.key](seriesValue)}`,
+        cls: `v${series.slot}`,
+        fill: line ? line.getAttribute('stroke') : 'currentColor',
+      });
+    });
+    segments.push(parts);
+  }
+  const difference = differenceText(axis, entries);
+  if (difference) segments.push([{ text: ` · ${difference}` }]);
+  return segments;
+};
+
+const writeBothText = (label, axis, value, entries, info) => {
+  while (label.firstChild) label.removeChild(label.firstChild);
+  const segments = bothSegments(axis, value, entries, info);
+  const head = segments[0];
+  const blocks = segments.slice(1, 1 + entries.length);
+  const tail = segments.slice(1 + entries.length);
+  const lines = [[head], ...blocks.map((block) => [block])];
+  if (tail.length) lines[lines.length - 1].push(...tail);
+  lines.forEach((line, index) => {
+    let first = true;
+    for (const segment of line) {
+      for (const part of segment) {
+        const span = document.createElementNS('http://www.w3.org/2000/svg', 'tspan');
+        if (first) {
+          span.setAttribute('x', label.getAttribute('x'));
+          if (index) span.setAttribute('dy', '19');
+          first = false;
+        }
+        if (part.cls) span.setAttribute('class', part.cls);
+        if (part.fill) span.setAttribute('fill', part.fill);
+        span.textContent = part.text;
+        label.appendChild(span);
+      }
+    }
+  });
+};
+
 const showGroup = (id, axis, value) => {
   const other = bothFor(id);
   if (other) hideBothChart(other);
@@ -1308,7 +1380,7 @@ const showBoth = (chart, axis, value) => {
       const time = Math.min(last, Math.max(first, value));
       const distance = distanceAtTime(rows, time);
       positions[run] = distance;
-      entries.push({ label, time, distance });
+      entries.push({ label, time, distance, row: nearestBy(rows, 0, time) });
     } else {
       const first = rows[0][1];
       const last = rows[rows.length - 1][1];
@@ -1316,7 +1388,7 @@ const showBoth = (chart, axis, value) => {
       const distance = Math.min(last, Math.max(first, value));
       const time = valueAt(rows, distance, 0);
       positions[run] = distance;
-      entries.push({ label, time, distance });
+      entries.push({ label, time, distance, row: nearestBy(rows, 1, distance) });
     }
   }
   const extent = axis === 't' ? info.tmax : info.dmax;
@@ -1329,7 +1401,7 @@ const showBoth = (chart, axis, value) => {
     const x = info.left + (value / extent) * info.across;
     cursor.querySelector('.hc').setAttribute('x1', x.toFixed(1));
     cursor.querySelector('.hc').setAttribute('x2', x.toFixed(1));
-    cursor.querySelector('.ht').textContent = comparisonText(axis, value, entries);
+    writeBothText(cursor.querySelector('.ht'), axis, value, entries, info);
     cursor.setAttribute('visibility', 'visible');
   } else {
     hideBothChart(chart);
