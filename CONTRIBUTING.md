@@ -1,0 +1,39 @@
+# Contributing
+
+Thank you for your help.
+
+## Before you start
+
+1. Open an issue for a large change. This lets us agree on the design first.
+2. Keep each change small. One change does one thing.
+3. Use the same style as the code around your change.
+4. Write a test for new behavior.
+
+## Workflow
+
+1. Fork the repository.
+2. Create a branch with a short name.
+3. Make your change.
+4. Run `python -m unittest discover -s tests -v`. All tests must pass.
+5. Update the README or the comments when the behavior changes.
+6. Open a pull request against `main`.
+7. Fill in the pull request template.
+
+The repository owner can push directly to `main`. Other contributors use a pull request.
+
+## Commit messages
+
+1. Use the imperative mood. Write "Fix the tab scroll", not "Fixed the tab scroll".
+2. Keep the first line short.
+3. Explain why in the body when the change is not obvious.
+
+## Review
+
+1. A pull request needs one approval.
+2. The `test` check must pass.
+3. Resolve each review thread.
+4. The repository owner can bypass these rules.
+
+## Security
+
+Do not open a public issue for a security problem. Read `SECURITY.md`.

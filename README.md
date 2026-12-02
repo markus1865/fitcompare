@@ -1,5 +1,7 @@
 # fitcompare
 
+[![CI](https://github.com/markus1865/fitcompare/actions/workflows/ci.yml/badge.svg)](https://github.com/markus1865/fitcompare/actions/workflows/ci.yml)
+
 Compare two or three runs that follow the same course. The product reads FIT
 files directly, checks every pair of GPS tracks, and writes a Markdown report or
 one standalone HTML page.
@@ -111,8 +113,18 @@ Run the automatic tests:
 python -m unittest discover -s tests -v
 ```
 
+The workflow `CI` runs the same command on Python 3.11 to 3.14 for every push
+and pull request. The required status check is `test`.
+
 The tests cover the FIT loader, the course check, the metrics, the reports, the
 chart primitives, and the command line. They need no FIT file and no network.
+
+## Contributing
+
+1. Read [CONTRIBUTING.md](CONTRIBUTING.md).
+2. Open a pull request against `main`. The `test` check must pass.
+3. The repository owner can push directly to `main`.
+4. Report a security problem in private. Read [SECURITY.md](.github/SECURITY.md).
 
 ## License
 

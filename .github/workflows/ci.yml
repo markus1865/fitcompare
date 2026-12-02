@@ -39,3 +39,12 @@ jobs:
 
       - name: Build the example report
         run: python examples/make_examples.py
+
+  test:
+    name: test
+    needs: tests
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the result
+        run: test "${{ needs.tests.result }}" = "success"
